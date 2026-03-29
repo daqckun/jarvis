@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>J.A.R.V.I.S. | Stark Industries OS</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@300;600;700&display=swap');
+
+        :root {
+            --cyan: #00f2ff;
+            --bg: #020617;
+            --panel: rgba(0, 242, 255, 0.07);
+            --danger: #ff0055;
+        }
+
+        body {
+            background-color: var(--bg);
+            background-image: radial-gradient(circle at center, #07192e 0%, #020617 100%);
+            color: var(--cyan);
+            font-family: 'Rajdhani', sans-serif;
+            display: flex; justify-content: center; align-items: center;
+            min-height: 100vh; margin: 0; overflow-x: hidden; text-transform: uppercase;
+        }
+
+        /* HUD Frame - Adaptable a PC y Móvil */
+        .stark-frame {
+            position: relative;
+            width: 90%;
+            max-width: 450px;
+            padding: 30px;
+            background: var(--panel);
+            border: 1px solid rgba(0, 242, 255, 0.3);
+            border-radius: 40px;
+            backdrop-filter: blur(15px);
+            text-align: center;
+            box-shadow: 0 0 50px rgba(0,0,0,0.9);
+        }
+
+        /* Arc Reactor */
+        .reactor-ring {
+            width: 120px; height: 120px;
+            margin: 0 auto 20px;
+            border: 2px dashed var(--cyan);
+            border-radius: 50%;
+            display: flex; justify-content: center; align-items: center;
+            animation: rotate 12s linear infinite;
+        }
+
+        .core {
+            width: 80px; height: 80px;
+            background: radial-gradient(circle, #fff 0%, var(--cyan) 50%, transparent 75%);
+            border-radius: 50%;
+            box-shadow: 0 0 25px var(--cyan);
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        @keyframes rotate { 100% { transform: rotate(360deg); } }
+
+        /* Estado de Escucha */
+        .listening .core {
+            background: radial-gradient(circle, #fff 0%, var(--danger) 60%, transparent 75%);
+            box-shadow: 0 0 40px var(--danger);
+            animation: pulse 0.6s infinite alternate;
+        }
+
+        @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.15); } }
+
+        /* Consola de Datos */
+        .display {
+            background: rgba(0, 0, 0, 0.8);
+            border: 1px solid var(--cyan);
+            min-height: 100px;
+            margin-bottom: 25px;
+            padding: 15px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 13px;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 15px;
+            line-height: 1.5;
+        }
+
+        /* Botonera */
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+        button {
+            background: rgba(0, 242, 255, 0.1);
+            border: 1px solid var(--cyan);
+            color: var(--cyan);
+            padding: 12px;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 700;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 11px;
+            letter-spacing: 1px;
+        }
+
+        button:hover { background: var(--cyan); color: #000; box-shadow: 0 0 20px var(--cyan); }
+
+        .btn-voice {
+            grid-column: span 2;
+            background: rgba(0, 242, 255, 0.2);
+            font-size: 16px;
+            border: 2px solid var(--cyan);
+            margin-top: 5px;
+            padding: 15px;
+        }
+
+        .footer { margin-top: 20px; font-size: 10px; opacity: 0.4; letter-spacing: 4px; }
+    </style>
+</head>
+<body onclick="inicializarSistema()">
+
+    <div class="stark-frame" id="hud">
+        <div class="reactor-ring">
+            <div class="core" id="reactor" onclick="activarVoz()"></div>
+        </div>
+
+        <h1 style="margin: 0; font-family: 'Orbitron'; letter-spacing: 5px; font-size: 22px;">J.A.R.V.I.S.</h1>
+        
+        <div class="display" id="out">SISTEMA EN LA NUBE.<br>HAGA CLIC PARA INICIALIZAR.</div>
+
+        <div class="grid">
+            <button onclick="ejecutar('whatsapp')">WhatsApp</button>
+            <button onclick="ejecutar('spotify')">Spotify</button>
+            <button onclick="ejecutar('gmail')">Gmail</button>
+            <button onclick="ejecutar('celular')">Vínculo Móvil</button>
+            <button onclick="ejecutar('hora')">Protocolo Hora</button>
+            <button onclick="ejecutar('gemini')">Gemini AI</button>
+            
+            <button class="btn-voice" onclick="activarVoz()">🎤 RECONOCIMIENTO POR VOZ</button>
+        </div>
+        
+        <div class="footer">CLOUD SYNC | MARK XII</div>
+    </div>
+
+    <script>
+        const out = document.getElementById('out');
+        const hud = document.getElementById('hud');
+
+        // --- VOZ MASCULINA ORIGINAL DE JARVIS ---
+        function hablar(t) {
+            window.speechSynthesis.cancel();
+            const m = new SpeechSynthesisUtterance(t);
+            m.lang = 'es-ES'; 
+            m.pitch = 0.7; // Tono grave (Hombre)
+            m.rate = 0.9;  // Velocidad pausada
+            window.speechSynthesis.speak(m);
+        }
+
+        function ejecutar(cmd, data = "") {
+            let log = "";
+            switch(cmd) {
+                case 'whatsapp_send':
+                    // Enlace universal para PC y Móvil
+                    window.open(`https://wa.me/?text=${encodeURIComponent(data)}`, '_blank');
+                    log = `Redactando informe: "${data}". Elija el destinatario, señor.`;
+                    break;
+                case 'whatsapp':
+                    window.location.href = "whatsapp://";
+                    log = "Accediendo a la red de comunicación inalámbrica.";
+                    break;
+                case 'spotify':
+                    if(data) {
+                        window.location.href = `spotify:search:${encodeURIComponent(data)}`;
+                        log = `Buscando "${data}" en los archivos de audio.`;
+                    } else {
+                        window.location.href = "spotify:open";
+                        log = "Iniciando protocolos de entretenimiento.";
+                    }
+                    break;
+                case 'gmail':
+                    window.open("https://mail.google.com/mail/?view=cm&fs=1", "_blank");
+                    log = "Servidor de correo preparado.";
+                    break;
+                case 'celular':
+                    // En celular abre el marcador, en PC Enlace Móvil
+                    window.location.href = "tel:"; 
+                    log = "Sincronizando con dispositivo móvil.";
+                    break;
+                case 'hora':
+                    const d = new Date();
+                    log = `Son las ${d.getHours() % 12 || 12}:${d.getMinutes().toString().padStart(2, '0')} ${d.getHours() >= 12 ? 'PM' : 'AM'}.`;
+                    break;
+                case 'gemini':
+                    window.open("https://gemini.google.com", "_blank");
+                    log = "Conectando con servidores de Gemini AI.";
+                    break;
+            }
+            out.innerText = log;
+            hablar(log);
+        }
+
+        function activarVoz() {
+            const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!Speech) return alert("Por favor, use Google Chrome o Safari para habilitar la voz.");
+
+            const rec = new Speech();
+            rec.lang = 'es-ES';
+
+            rec.onstart = () => { 
+                hud.classList.add('listening'); 
+                out.innerText = "ESCUCHANDO ÓRDENES, SEÑOR..."; 
+            };
+
+            rec.onresult = (e) => {
+                const voz = e.results[0][0].transcript.toLowerCase();
+                out.innerText = `RECIBIDO: "${voz}"`;
+
+                // WHATSAPP (Mensajería)
+                if (voz.includes("mensaje") || voz.includes("escribe") || voz.includes("dile a")) {
+                    const msg = voz.replace(/mensaje|escribe|dile a|que|por whatsapp|whatsapp/g, "").trim();
+                    if(msg) ejecutar('whatsapp_send', msg);
+                    else ejecutar('whatsapp');
+                }
+                // SPOTIFY (Búsqueda)
+                else if (voz.includes("reproduce") || voz.includes("pon")) {
+                    const cancion = voz.replace(/reproduce|pon la canción|pon/g, "").trim();
+                    ejecutar('spotify', cancion);
+                }
+                else if (voz.includes("whatsapp")) ejecutar('whatsapp');
+                else if (voz.includes("correo") || voz.includes("gmail")) ejecutar('gmail');
+                else if (voz.includes("celular") || voz.includes("teléfono") || voz.includes("vincular")) ejecutar('celular');
+                else if (voz.includes("hora")) ejecutar('hora');
+                else if (voz.includes("gemini")) ejecutar('gemini');
+                else {
+                    hablar("No tengo instrucciones para esa orden en mis archivos, señor.");
+                }
+            };
+
+            rec.onend = () => { hud.classList.remove('listening'); };
+            rec.start();
+        }
+
+        function inicializarSistema() {
+            if(out.innerText.includes("INICIALIZAR")) {
+                hablar("Protocolos J.A.R.V.I.S. en línea. Estoy a su servicio, señor.");
+                out.innerText = "SISTEMA ACTIVO. ¿CUÁLES SON SUS ÓRDENES?";
+            }
+        }
+    </script>
+</body>
+</html>
